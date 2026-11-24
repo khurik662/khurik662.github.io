@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>khurik662 · Gallery</title>
+  <meta name="description" content="Interactive 3D portfolio gallery by khurik662: local operations software, web demos, and Python computer vision." />
+  <meta property="og:title" content="khurik662 · Gallery" />
+  <meta property="og:description" content="Walk through an interactive 3D gallery of my projects." />
+  <meta property="og:image" content="assets/ctps/01-club-floor.jpg" />
+  <meta name="theme-color" content="#07070a" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2307070a'/><rect x='14' y='12' width='36' height='40' rx='3' fill='none' stroke='%23d9b46a' stroke-width='4'/><circle cx='32' cy='28' r='6' fill='%235cf2ff'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="scroll-space"></div>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-frame"><span class="loader-num" id="loader-num">0</span><span class="loader-pct">%</span></div>
+      <div class="loader-label mono" data-i18n="loading">Preparing the gallery</div>
+      <div class="loader-bar"><i id="loader-bar"></i></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header id="top" class="ui">
+    <a class="logo mono" href="#" data-jump="0" aria-label="Back to entrance">
+      <span class="logo-mark"></span><span id="logo-name">khurik662</span>
+    </a>
+    <nav class="top-nav">
+      <button class="chip mono" id="lang-toggle" aria-label="Switch language"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
+      <a class="chip mono" id="gh-link" href="https://github.com/khurik662" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button class="chip chip-solid mono" data-jump="last" data-i18n="contact">Contact</button>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section id="hero" class="ui">
+    <div class="eyebrow mono"><span class="dot"></span><span data-i18n="eyebrow">Interactive portfolio</span></div>
+    <h1>
+      <span class="line"><span data-i18n="heroTitle">Selected works</span></span>
+      <span class="line"><em><span data-i18n="heroBy">by</span> <span class="hero-name">khurik662</span></em></span>
+    </h1>
+    <p class="hero-bio" data-i18n="heroBio">I build local operations software, web demos, and Python computer vision projects.</p>
+    <div class="hero-stack mono" id="hero-stack"></div>
+  </section>
+
+  <div id="scroll-hint" class="ui mono">
+    <span class="mouse"><i></i></span>
+    <span data-i18n="scroll">Scroll to start the tour</span>
+  </div>
+
+  <!-- Exhibit panel -->
+  <aside id="panel" class="ui" aria-live="polite">
+    <div class="panel-num mono"><span data-i18n="exhibit">Exhibit</span> <b id="p-num">01</b><span class="of">/ 03</span></div>
+    <h2 id="p-title">CTPS</h2>
+    <div id="p-sub" class="panel-sub"></div>
+    <p id="p-short"></p>
+    <div id="p-tags" class="tags"></div>
+    <div class="panel-actions">
+      <button class="btn btn-solid" id="p-open"><span data-i18n="open">Open exhibit</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <a class="btn" id="p-code" target="_blank" rel="noopener"><span data-i18n="code">Source code</span> ↗</a>
+      <a class="btn" id="p-live" target="_blank" rel="noopener"><span data-i18n="live">Live demo</span> ↗</a>
+    </div>
+  </aside>
+
+  <!-- Final -->
+  <section id="final" class="ui">
+    <div class="eyebrow mono"><span class="dot"></span><span data-i18n="finalEyebrow">End of the exhibition</span></div>
+    <h2 data-i18n="finalTitle">Let’s build something together.</h2>
+    <p data-i18n="finalText">Open to work and interesting projects.</p>
+    <div class="contact-row" id="contact-row"></div>
+  </section>
+
+  <!-- Speech bubble -->
+  <div id="bubble" class="ui"><span id="bubble-text"></span></div>
+
+  <!-- Minimap -->
+  <nav id="minimap" class="ui mono" aria-label="Gallery navigation">
+    <div class="mm-track"><i id="mm-fill"></i></div>
+    <div class="mm-stops" id="mm-stops"></div>
+  </nav>
+  <div id="keys" class="ui mono" data-i18n="keys">Scroll · ↑ ↓ · Space</div>
+
+  <!-- Modal -->
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card">
+      <button class="modal-close mono" data-close aria-label="Close">✕</button>
+      <div class="modal-media">
+        <div class="media-main" id="m-main"></div>
+        <div class="media-thumbs" id="m-thumbs"></div>
+      </div>
+      <div class="modal-body">
+        <div class="panel-num mono"><span data-i18n="exhibit">Exhibit</span> <b id="m-num">01</b></div>
+        <h2 id="m-title"></h2>
+        <div class="panel-sub" id="m-sub"></div>
+        <div id="m-text"></div>
+        <div id="m-pipeline"></div>
+        <h3 class="mono" data-i18n="features">What it does</h3>
+        <ul id="m-features" class="features"></ul>
+        <div id="m-tags" class="tags"></div>
+        <div class="panel-actions" id="m-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom cursor -->
+  <div id="cursor" aria-hidden="true"><div class="c-dot"></div><div class="c-ring"><span id="c-label"></span></div></div>
+
+  <!-- Fallback (no WebGL) -->
+  <main id="fallback" hidden>
+    <h1>khurik662</h1>
+    <p data-i18n="noWebgl"></p>
+    <div id="fallback-list"></div>
+  </main>
+
+  <noscript><p style="padding:2rem;color:#eee">This portfolio needs JavaScript. Projects: <a href="https://github.com/khurik662">github.com/khurik662</a></p></noscript>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
