@@ -4,6 +4,15 @@ An interactive 3D portfolio. A guide walks down a gallery as you scroll and stop
 
 Built with plain [Three.js](https://threejs.org) (no build step). The character is made from primitives and animated in code, so there are no model files.
 
+## Exhibits
+
+| # | Project | What it is | Code |
+|---|---|---|---|
+| 1 | CTPS | Till, stock and shifts for PlayStation clubs (TypeScript, React, Fastify, SQLite) | [ctps-showcase](https://github.com/khurik662/ctps-showcase) |
+| 2 | eTaklif | Phone-first builder for Uzbek celebration invitations (TypeScript, React). In development | not public yet |
+| 3 | Cars | Angular car-rental web app | [cars](https://github.com/khurik662/cars) · [live demo](https://khurik662.github.io/cars/) |
+| 4 | EmoDet | Facial expression detection with Python, Flask, OpenCV and DeepFace | [emodet](https://github.com/khurik662/emodet) |
+
 ## Run locally
 
 ```sh
@@ -14,7 +23,7 @@ Then open <http://localhost:8000>.
 
 ## Edit content
 
-Everything is in [`js/content.js`](js/content.js): your name, contacts, résumé link, the projects (EN and RU texts), and the tech crystals in the final hall. To add an exhibit, append it to `PROJECTS` and add a z position to `EX_Z` in `js/main.js`.
+Everything is in [`js/content.js`](js/content.js): your name, contacts, résumé link, the projects (EN and RU texts), and the tech crystals in the final hall. To add an exhibit, add it to `PROJECTS`, give it a z position in `EX_Z` in `js/main.js` (exhibits sit 16 units apart), and move `FINAL_Z` and `END_Z` back by the same amount. Alternate `side` between `1` and `-1` so the exhibits switch walls. Set `repo: null` for a project whose code is not public. Wall images are shown at 16:9.
 
 ## Controls
 
@@ -26,3 +35,7 @@ Everything is in [`js/content.js`](js/content.js): your name, contacts, résumé
 ## Deploy
 
 Push to a repository named `<username>.github.io`, or enable GitHub Pages on any repository (Settings → Pages → Deploy from branch → `main` / root).
+
+## License
+
+[MIT](LICENSE)

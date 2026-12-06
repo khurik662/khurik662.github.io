@@ -147,6 +147,8 @@ body.ready #scroll-hint.show { opacity: 1; }
 .btn-solid svg { transition: transform 0.4s var(--ease); }
 .btn-solid:hover svg { transform: translateX(4px); }
 .btn[hidden] { display: none; }
+.btn-muted { opacity: 0.6; cursor: default; }
+.btn-muted:hover { border-color: var(--faint); transform: none; }
 
 /* ── Final ──────────────────────────────── */
 #final {

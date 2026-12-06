@@ -96,9 +96,9 @@ function start() {
   // ── Gallery layout ──────────────────────────────────────
   const HALF_W = 5;
   const HEIGHT = 6;
-  const EX_Z = [-14, -30, -46];
-  const FINAL_Z = -61;
-  const END_Z = -69;
+  const EX_Z = [-14, -30, -46, -62];
+  const FINAL_Z = -77;
+  const END_Z = -85;
   const START_Z = 7;
   const LEN = START_Z - END_Z;
   const MID_Z = (START_Z + END_Z) / 2;

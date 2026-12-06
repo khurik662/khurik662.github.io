@@ -135,7 +135,9 @@ export class UI {
     $('#p-sub').textContent = c.subtitle;
     $('#p-short').textContent = c.short;
     $('#p-tags').innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join('');
-    $('#p-code').href = p.repo;
+    const code = $('#p-code');
+    code.hidden = !p.repo;
+    if (p.repo) code.href = p.repo;
     const live = $('#p-live');
     live.hidden = !p.live;
     if (p.live) live.href = p.live;
@@ -223,7 +225,9 @@ export class UI {
       : '';
     $('#m-features').innerHTML = c.features.map(([t, d], k) => `<li><i>${String(k + 1).padStart(2, '0')}</i><div><b>${esc(t)}</b>${esc(d)}</div></li>`).join('');
     $('#m-tags').innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join('');
-    const actions = [`<a class="btn btn-solid" href="${p.repo}" target="_blank" rel="noopener">${esc(L.code)} ↗</a>`];
+    const actions = [p.repo
+      ? `<a class="btn btn-solid" href="${p.repo}" target="_blank" rel="noopener">${esc(L.code)} ↗</a>`
+      : `<span class="btn btn-muted">${esc(L.noCode)}</span>`];
     if (p.live) actions.push(`<a class="btn" href="${p.live}" target="_blank" rel="noopener">${esc(L.live)} ↗</a>`);
     $('#m-actions').innerHTML = actions.join('');
 
@@ -260,7 +264,7 @@ export class UI {
     $('#fallback-list').innerHTML = this.PROJECTS.map((p) => {
       const c = p[this.getLang()];
       return `<article class="fb-item"><h2>${esc(c.title)}</h2><p>${esc(c.subtitle)}</p><img src="${p.images[0]}" alt="">
-        <p>${esc(c.short)}</p><p><a href="${p.repo}">GitHub ↗</a>${p.live ? `<a href="${p.live}">${esc(this.L.live)} ↗</a>` : ''}</p></article>`;
+        <p>${esc(c.short)}</p><p>${p.repo ? `<a href="${p.repo}">GitHub ↗</a>` : esc(this.L.noCode)}${p.live ? `<a href="${p.live}">${esc(this.L.live)} ↗</a>` : ''}</p></article>`;
     }).join('');
   }
 }
