@@ -286,7 +286,7 @@ body.has-cursor #cursor { display: block; }
   #final p { font-size: 14.5px; }
   .mm-stop { font-size: 0; gap: 0; }
   .mm-stop.active { font-size: 9px; gap: 6px; }
-  .modal-card { grid-template-columns: 1fr; border-radius: 18px; }
+  .modal-card { grid-template-columns: minmax(0, 1fr); border-radius: 18px; }
   .modal-body { padding: 22px 20px 26px; }
   .logo span:last-child { display: none; }
   #gh-link span { display: none; }

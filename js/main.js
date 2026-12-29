@@ -624,7 +624,9 @@ function start() {
 
   // ── Scroll space ────────────────────────────────────────
   const scrollSpace = document.getElementById('scroll-space');
-  const unit = () => innerHeight * (isNarrow() ? 0.9 : 1);
+  let viewW = innerWidth;
+  let viewH = innerHeight;
+  const unit = () => viewH * (viewW < 860 ? 0.9 : 1);
   const layoutScroll = () => { scrollSpace.style.height = `${TOTAL * unit() + innerHeight}px`; };
   layoutScroll();
   let target = 0;
@@ -733,7 +735,14 @@ function start() {
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
     if (composer) composer.setSize(innerWidth, innerHeight);
+    // A phone browser hides its address bar while scrolling: same width, so the walk keeps its scale
+    if (IS_TOUCH && innerWidth === viewW) return;
+    // Rotated or resized: stay at the same place in the hall
+    const at = target;
+    viewW = innerWidth;
+    viewH = innerHeight;
     layoutScroll();
+    scrollTo({ top: at * unit(), behavior: 'instant' });
     readScroll();
   });
 
@@ -890,7 +899,7 @@ function start() {
       if (st.viewAmt < 0.3) lastView = -1;
     }
     ui.setFinal(st.finalAmt > 0.5);
-    if (st.finalAmt > 0.5 && !finalSaid) { finalSaid = true; guide.wave(); ui.say(I18N[lang].finalBubble, 3600); }
+    if (st.finalAmt > 0.5 && !finalSaid) { finalSaid = true; guide.wave(); if (!isCompact()) ui.say(I18N[lang].finalBubble, 3600); }
     if (st.finalAmt < 0.2) finalSaid = false;
     const stop = STOPS.reduce((b, s, k) => (progress >= s - 0.6 ? k : b), 0);
     if (stop !== lastActiveStop) { ui.setStop(stop); lastActiveStop = stop; }
