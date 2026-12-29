@@ -19,8 +19,7 @@ Built with plain [Three.js](https://threejs.org) (no build step). The character 
 | 9 | ClipInsert | Inserts one clip into many films without re-encoding them (Python, FFmpeg) | private |
 | 10 | EmoDet | Facial expression detection with Python, Flask, OpenCV and DeepFace | [emodet](https://github.com/khurik662/emodet) |
 | 11 | Cars | Angular car-rental web app | [cars](https://github.com/khurik662/cars) · [live demo](https://khurik662.github.io/cars/) |
-| 12 | Pinch of Mystery | Recipe site in three languages (JavaScript, Firebase) | private |
-| 13 | Telegram bots | Four bots for learning: English Exercises, Grammar, Navigate, SIUT (Python) | private |
+| 12 | Telegram bots | Four bots for learning: English Exercises, Grammar, Navigate, SIUT (Python) | private |
 
 ## Run locally
 
