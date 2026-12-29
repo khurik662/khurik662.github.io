@@ -96,9 +96,9 @@ function start() {
   // ── Gallery layout ──────────────────────────────────────
   const HALF_W = 5;
   const HEIGHT = 6;
-  const EX_Z = [-14, -30, -46, -62];
-  const FINAL_Z = -77;
-  const END_Z = -85;
+  const EX_Z = [-14, -30, -46, -62, -78, -94, -110];
+  const FINAL_Z = -125;
+  const END_Z = -133;
   const START_Z = 7;
   const LEN = START_Z - END_Z;
   const MID_Z = (START_Z + END_Z) / 2;
@@ -336,8 +336,9 @@ function start() {
 
     // image
     const texA = p.id === 'cars' ? composeCarsTexture(p.images[0]) : loadTex(p.images[0]);
-    const texB = p.effect === 'slideshow' ? loadTex(p.images[1]) : texA;
-    const slides = p.effect === 'slideshow' ? [texA, texB, ...p.images.slice(2).map(loadTex)] : [texA];
+    const many = p.effect === 'slideshow' && p.images.length > 1;
+    const texB = many ? loadTex(p.images[1]) : texA;
+    const slides = many ? [texA, texB, ...p.images.slice(2).map(loadTex)] : [texA];
     const uniforms = {
       uA: { value: texA }, uB: { value: texB }, uMix: { value: 0 }, uTime: { value: 0 },
       uHover: { value: 0 }, uReveal: { value: 0 }, uScan: { value: p.effect === 'scan' ? 1 : 0 },
@@ -629,7 +630,7 @@ function start() {
       ctx.font = `500 46px "JetBrains Mono"`;
       ctx.fillStyle = 'rgba(242,238,230,0.75)';
       ctx.textAlign = 'center';
-      ctx.fillText(`${PROFILE.handle.toUpperCase()}  ·  ${PROJECTS.length} ${lang === 'ru' ? 'ЭКСПОНАТА' : 'EXHIBITS'}`, w / 2, h * 0.78);
+      ctx.fillText(`${PROFILE.handle.toUpperCase()}  ·  ${PROJECTS.length} ${lang === 'ru' ? 'ЭКСПОНАТОВ' : 'EXHIBITS'}`, w / 2, h * 0.78);
     });
     endSign.draw((ctx, w, h) => {
       neonText(ctx, lang === 'ru' ? 'Поговорим?' : 'Let’s talk.', w / 2, h * 0.5, 230, '#5cf2ff', 'Instrument Serif', true);

@@ -9,9 +9,12 @@ Built with plain [Three.js](https://threejs.org) (no build step). The character 
 | # | Project | What it is | Code |
 |---|---|---|---|
 | 1 | CTPS | Till, stock and shifts for PlayStation clubs (TypeScript, React, Fastify, SQLite) | [ctps-showcase](https://github.com/khurik662/ctps-showcase) |
-| 2 | eTaklif | Phone-first builder for Uzbek celebration invitations (TypeScript, React). In development | not public yet |
+| 2 | eTaklif | Phone-first builder for Uzbek celebration invitations (TypeScript, React). Opening soon | not public yet |
 | 3 | Cars | Angular car-rental web app | [cars](https://github.com/khurik662/cars) · [live demo](https://khurik662.github.io/cars/) |
 | 4 | EmoDet | Facial expression detection with Python, Flask, OpenCV and DeepFace | [emodet](https://github.com/khurik662/emodet) |
+| 5 | ClipMaker | Music clips from songs and backgrounds with Python, FFmpeg and OpenCV | private |
+| 6 | VideoShuffle | Desktop program that cuts videos into pieces and shuffles them (Python, PySide6, FFmpeg) | private |
+| 7 | ClipInsert | Inserts one clip into many films without re-encoding them (Python, FFmpeg) | private |
 
 ## Run locally
 
