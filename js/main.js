@@ -20,6 +20,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
 const isNarrow = () => innerWidth < 860;
+const isCompact = () => isNarrow() || innerHeight <= 560; // phones, upright or on their side
+const baseFov = () => (isNarrow() ? 62 : 48);
 const QS = new URLSearchParams(location.search);
 const HIGH = QS.has('low') ? false : QS.has('high') || (!IS_TOUCH && !/Mobi|Android/i.test(navigator.userAgent));
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,7 +66,7 @@ function start() {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.18;
 
-  const camera = new THREE.PerspectiveCamera(isNarrow() ? 62 : 48, innerWidth / innerHeight, 0.1, 120);
+  const camera = new THREE.PerspectiveCamera(baseFov(), innerWidth / innerHeight, 0.1, 120);
   camera.position.set(0, 1.6, -4);
 
   // Post-processing (desktop only)
@@ -155,10 +157,10 @@ function start() {
   ceil.position.set(0, HEIGHT, MID_Z);
   scene.add(ceil);
 
-  // Pilasters & ceiling light bars, rhythm every 8m
+  // Pilasters & ceiling light bars, every 8m, halfway between exhibits so they never cover a frame
   const pilGeo = new THREE.BoxGeometry(0.35, HEIGHT, 0.6);
   const barGeo = new THREE.BoxGeometry(HALF_W * 2 - 0.6, 0.04, 0.12);
-  for (let z = START_Z - 3; z > END_Z + 2; z -= 8) {
+  for (let z = START_Z - 1; z > END_Z + 2; z -= 8) {
     for (const s of [-1, 1]) {
       const p = new THREE.Mesh(pilGeo, trimMat);
       p.position.set(s * (HALF_W - 0.17), HEIGHT / 2, z);
@@ -385,6 +387,7 @@ function start() {
       i, p, side, z, group, tilt, image, uniforms, slides, plaque, marker, from, to, cone, rest: many ? p.images.slice(1) : null,
       hover: 0, reveal: 0, light: 0, slide: 0, slideT: 0, mouse: new THREE.Vector2(0.5, 0.5),
       center: V(side * (HALF_W - 0.1), 2.45, z),
+      outer: { w: OW + 2 * B, h: OH + 2 * B },
     };
   });
 
@@ -517,12 +520,47 @@ function start() {
   const walkCamOffset = () => (isNarrow() ? V(0.5, 2.9, 7.2) : V(0.95, 2.45, 5.3));
   const walkLookOffset = V(0, 1.25, -6);
 
+  // On phones the text card covers part of the screen, so the camera is fitted
+  // to show the whole frame in the space the card leaves free.
+  const compactCam = (ex) => V(-ex.side * 3.6, 3.2, ex.z + 1.1);
+  const fitCam = new THREE.PerspectiveCamera();
+  let fitKey = '';
+  let fit = null;
+  function fitExhibit(i) {
+    const free = ui.freeRect(i, exhibits[i].side);
+    const key = [i, innerWidth, innerHeight, free.left, free.top, free.right, free.bottom].join();
+    if (key === fitKey) return fit;
+    fitKey = key;
+    const ex = exhibits[i];
+    fitCam.position.copy(compactCam(ex));
+    fitCam.lookAt(ex.center);
+    fitCam.updateMatrixWorld();
+    const { w, h } = ex.outer;
+    const xs = [], ys = [];
+    for (const dz of [-w / 2, w / 2]) for (const dy of [-h / 2, h / 2]) {
+      const c = ex.center.clone().add(V(0, dy, dz)).applyMatrix4(fitCam.matrixWorldInverse);
+      xs.push(c.x / -c.z); ys.push(c.y / -c.z);
+    }
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const fw = free.right - free.left, fh = free.bottom - free.top;
+    // tangent of half the vertical field of view
+    const T = clamp(innerHeight * Math.max((x1 - x0) / 2 / (fw * 0.95), (y1 - y0) / 2 / (fh * 0.94)), 0.3, 1.3);
+    const px = innerHeight / 2 / T;
+    fit = {
+      fov: THREE.MathUtils.radToDeg(Math.atan(T)) * 2,
+      x: innerWidth / 2 + (x0 + x1) / 2 * px - (free.left + free.right) / 2,
+      y: innerHeight / 2 - (y0 + y1) / 2 * px - (free.top + free.bottom) / 2,
+    };
+    return fit;
+  }
+
   function evaluate(p) {
     p = clamp(p, 0, TOTAL - 1e-6);
     const seg = SEGS.find((s) => p >= s.start && p < s.start + s.len) || SEGS[SEGS.length - 1];
     const t = clamp((p - seg.start) / seg.len, 0, 1);
-    const out = { pos: V(), yaw: Math.PI, cam: V(), look: V(), view: -1, viewAmt: 0, finalAmt: 0, introAmt: 0, present: 0, headTarget: null };
+    const out = { pos: V(), yaw: Math.PI, cam: V(), look: V(), view: -1, viewAmt: 0, finalAmt: 0, introAmt: 0, present: 0, headTarget: null, fit: null, fitAmt: 0 };
     const narrow = isNarrow();
+    const compact = isCompact();
 
     const walkCam = (pos) => ({ cam: pos.clone().add(walkCamOffset()), look: pos.clone().add(walkLookOffset) });
 
@@ -548,13 +586,15 @@ function start() {
       const ex = exhibits[seg.i];
       const s = ex.side;
       const v = smooth(0, 0.24, t) * (1 - smooth(0.78, 1, t));
-      const stand = V(s * 2.1, 0, ex.z + 1.25);
+      const stand = compact ? V(s * 2.6, 0, ex.z + 1.7) : V(s * 2.1, 0, ex.z + 1.25);
       out.pos.set(0, 0, ex.z).lerp(stand, v);
       const w = walkCam(V(0, 0, ex.z));
       let vc, vl;
-      if (narrow) {
-        vc = V(-s * 2.6, 2.35, ex.z + 4.6);
-        vl = V(s * 4.6, 1.55, ex.z - 0.2);
+      if (compact) {
+        vc = compactCam(ex);
+        vl = ex.center.clone();
+        out.fit = fitExhibit(seg.i);
+        out.fitAmt = easeInOut(v);
       } else {
         vc = V(-s * 0.55, 2.0, ex.z + 4.4);
         vl = V(s * 3.9, 1.95, ex.z - 1.35);
@@ -689,7 +729,7 @@ function start() {
   // ── Resize ──────────────────────────────────────────────
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
-    camera.fov = isNarrow() ? 62 : 48;
+    camera.fov = baseFov();
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
     if (composer) composer.setSize(innerWidth, innerHeight);
@@ -702,6 +742,8 @@ function start() {
   const prevPos = V();
   const camPos = V();
   const camLook = V();
+  const lens = { fov: baseFov(), x: 0, y: 0 };
+  const lensNow = { ...lens };
   let first = true;
   let introStart = -1;
   let lastView = -1;
@@ -763,6 +805,18 @@ function start() {
     camLook.lerp(st.look, 1 - Math.exp(-6 * dt));
     camera.position.copy(camPos);
     camera.lookAt(camLook);
+    const f = st.fit || { fov: baseFov(), x: 0, y: 0 };
+    lens.fov = lerp(baseFov(), f.fov, st.fitAmt);
+    lens.x = f.x * st.fitAmt;
+    lens.y = f.y * st.fitAmt;
+    const kLens = first ? 1 : 1 - Math.exp(-6 * dt);
+    lensNow.fov = lerp(lensNow.fov, lens.fov, kLens);
+    lensNow.x = lerp(lensNow.x, lens.x, kLens);
+    lensNow.y = lerp(lensNow.y, lens.y, kLens);
+    camera.fov = lensNow.fov;
+    if (Math.abs(lensNow.x) + Math.abs(lensNow.y) > 0.5) camera.setViewOffset(innerWidth, innerHeight, lensNow.x, lensNow.y, innerWidth, innerHeight);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
 
     // hover picking
     let hoverRes = { ex: -1, guide: false };
@@ -829,7 +883,7 @@ function start() {
       ui.showPanel(st.view, exhibits[st.view].side);
       if (lastView !== st.view) {
         lastView = st.view;
-        ui.say(PROJECTS[st.view][lang].bubble, 3800);
+        if (!isCompact()) ui.say(PROJECTS[st.view][lang].bubble, 3800); // on phones it would cover the frame
       }
     } else {
       ui.hidePanel();

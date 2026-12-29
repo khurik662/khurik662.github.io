@@ -269,10 +269,15 @@ body.has-cursor #cursor { display: block; }
     background: var(--glass); border: 1px solid var(--faint); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   }
   #panel.show { transform: none; }
-  #panel h2 { font-size: 46px; margin: 8px 0 2px; }
-  .panel-sub { font-size: 19px; margin-bottom: 8px; }
-  #panel p { font-size: 14px; line-height: 1.55; }
-  #panel .tags { margin: 12px 0 14px; }
+  #panel { padding: 14px 16px; }
+  #panel h2 { font-size: 34px; margin: 4px 0 0; }
+  .panel-sub { font-size: 18px; margin-bottom: 6px; }
+  #panel p { font-size: 14px; line-height: 1.45; max-width: none; margin-bottom: 12px; }
+  /* Tags, and the code link next to a live demo, are in the opened exhibit */
+  #panel .tags { display: none; }
+  #panel .panel-actions:has(#p-live:not([hidden])) #p-code { display: none; }
+  #panel .panel-actions { gap: 8px; }
+  #panel .btn { padding: 0 14px; gap: 8px; white-space: nowrap; }
   .btn { height: 42px; padding: 0 16px; font-size: 13px; }
   #final { left: 50%; top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); width: calc(100vw - 2 * var(--gutter)); text-align: center; transform: translate(-50%, 30px); }
   #final.show { transform: translate(-50%, 0); }
@@ -287,9 +292,6 @@ body.has-cursor #cursor { display: block; }
   #gh-link span { display: none; }
   #bubble { max-width: 200px; font-size: 13px; }
 }
-@media (max-height: 560px) and (max-width: 960px) {
-  #panel p, #panel .tags { display: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
@@ -299,4 +301,21 @@ body.has-cursor #cursor { display: block; }
 }
 @media (max-width: 860px) {
   #minimap { width: calc(100vw - 2 * var(--gutter) - 56px); }
+}
+/* Short screens: the card keeps the title and buttons, the text is in the opened exhibit */
+@media (max-height: 600px) and (max-width: 960px) {
+  #panel p, #panel .tags { display: none; }
+  .panel-sub { margin-bottom: 12px; }
+}
+/* Phone on its side: the card stands beside the exhibit */
+@media (max-height: 560px) and (orientation: landscape) {
+  #panel, #panel.right {
+    top: 50%; bottom: auto; left: var(--gutter); right: auto; width: min(300px, 38vw);
+    padding: 14px 16px; border-radius: 18px; transform: translate(-30px, -50%);
+  }
+  #panel.right { left: auto; right: var(--gutter); transform: translate(30px, -50%); }
+  #panel.show { transform: translate(0, -50%); }
+  #panel h2 { font-size: 32px; margin: 4px 0 0; }
+  .panel-sub { font-size: 17px; }
+  #panel p, #panel .tags { display: none; }
 }

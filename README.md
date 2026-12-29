@@ -19,7 +19,11 @@ Built with plain [Three.js](https://threejs.org) (no build step). The character 
 | 9 | ClipInsert | Inserts one clip into many films without re-encoding them (Python, FFmpeg) | private |
 | 10 | EmoDet | Facial expression detection with Python, Flask, OpenCV and DeepFace | [emodet](https://github.com/khurik662/emodet) |
 | 11 | Cars | Angular car-rental web app | [cars](https://github.com/khurik662/cars) · [live demo](https://khurik662.github.io/cars/) |
-| 12 | Telegram bots | Four bots for learning: English Exercises, Grammar, Navigate, SIUT (Python) | private |
+| 12 | English Exercises | Telegram bot with exercises, points and badges (Python, SQLite) | private |
+| 13 | Grammar Bot | Grammar tests with AI questions and a web dashboard (Python, Claude API, Flask) | private |
+| 14 | Navigate Bot | Assignments for an English class (Python, aiogram). Early version | private |
+| 15 | SIUT Bot | University assistant in Telegram (Python). Study project | private |
+| 16 | First works | Quiz pages, a calculator, Django Products and Online TV. Study projects | private |
 
 ## Run locally
 

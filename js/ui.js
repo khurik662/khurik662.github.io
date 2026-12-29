@@ -154,6 +154,24 @@ export class UI {
     panel.classList.add('show');
   }
 
+  // Screen area the exhibit panel leaves free (used on phones)
+  freeRect(i, side) {
+    const panel = $('#panel');
+    if (this.panelIdx !== i) {
+      this.panelIdx = i;
+      this.fillPanel(i);
+    }
+    panel.classList.toggle('right', side < 0);
+    const top = $('#top').offsetHeight;
+    const map = $('#minimap').offsetTop;
+    const r = { left: 0, right: innerWidth, top, bottom: map };
+    const w = panel.offsetWidth;
+    if (w > innerWidth * 0.6) r.bottom = panel.offsetTop;
+    else if (side < 0) r.right = panel.offsetLeft;
+    else r.left = panel.offsetLeft + w;
+    return r;
+  }
+
   hidePanel() { $('#panel').classList.remove('show'); }
   setFinal(on) { $('#final').classList.toggle('show', on); }
 
