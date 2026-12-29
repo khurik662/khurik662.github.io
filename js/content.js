@@ -7,8 +7,8 @@ export const PROFILE = {
   handle: 'khurik662',
   name: 'khurik662',            // your real name, e.g. 'Ivan Petrov'
   github: 'https://github.com/khurik662',
-  email: '',                    // e.g. 'you@example.com'
-  telegram: '',                 // e.g. 'https://t.me/yourname'
+  email: 'khurik.662@gmail.com',                    // e.g. 'you@example.com'
+  telegram: 'https://t.me/khurikkkk',                 // e.g. 'https://t.me/yourname'
   linkedin: '',                 // e.g. 'https://linkedin.com/in/yourname'
   resume: '',                   // e.g. 'assets/resume.pdf'
 };

@@ -79,16 +79,16 @@ export class UI {
     if (this.modalIdx >= 0) this.fillModal(this.modalIdx);
   }
 
-  renderContacts() {
+  renderContacts(selector = '#contact-row') {
     const P = this.PROFILE;
     const L = this.L;
     const items = [];
-    if (P.email) items.push(`<a class="btn btn-solid" href="mailto:${esc(P.email)}">${esc(P.email)}</a>`);
-    if (P.telegram) items.push(`<a class="btn ${P.email ? '' : 'btn-solid'}" href="${esc(P.telegram)}" target="_blank" rel="noopener">Telegram ↗</a>`);
+    if (P.telegram) items.push(`<a class="btn btn-solid" href="${esc(P.telegram)}" target="_blank" rel="noopener">Telegram ↗</a>`);
+    if (P.email) items.push(`<a class="btn${P.telegram ? '' : ' btn-solid'}" href="mailto:${esc(P.email)}">${esc(P.email)}</a>`);
     items.push(`<a class="btn ${items.length ? '' : 'btn-solid'}" href="${esc(P.github)}" target="_blank" rel="noopener">${esc(L.profile)} ↗</a>`);
     if (P.linkedin) items.push(`<a class="btn" href="${esc(P.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗</a>`);
     if (P.resume) items.push(`<a class="btn" href="${esc(P.resume)}" target="_blank" rel="noopener">${esc(L.resume)} ↓</a>`);
-    $('#contact-row').innerHTML = items.join('');
+    $(selector).innerHTML = items.join('');
   }
 
   // ── Loader ──
@@ -262,6 +262,7 @@ export class UI {
     const fb = $('#fallback');
     fb.hidden = false;
     fb.querySelector('p').textContent = this.L.noWebgl;
+    this.renderContacts('#fallback-contact-row');
     $('#fallback-list').innerHTML = this.PROJECTS.map((p) => {
       const c = p[this.getLang()];
       return `<article class="fb-item"><h2>${esc(c.title)}</h2><p>${esc(c.subtitle)}</p><img src="${p.images[0]}" alt="">
