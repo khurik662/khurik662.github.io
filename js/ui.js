@@ -69,7 +69,8 @@ export class UI {
       if (typeof v === 'string') el.textContent = v;
     });
     document.querySelectorAll('#lang-toggle span').forEach((s) => s.classList.toggle('on', s.dataset.l === lang));
-    document.querySelectorAll('.mm-stop').forEach((b, k) => { b.textContent = L.stops[k] || ''; });
+    const stops = [L.stops[0], ...this.PROJECTS.map((p) => p[lang].title), L.stops[1]];
+    document.querySelectorAll('.mm-stop').forEach((b, k) => { b.textContent = stops[k] || ''; });
     $('#hero-stack').innerHTML = this.TECH.map((t) => `<span>${esc(t)}</span>`).join('');
     $('.hero-name').textContent = this.PROFILE.name;
     $('#logo-name').textContent = this.PROFILE.handle;

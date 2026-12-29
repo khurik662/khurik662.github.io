@@ -10,11 +10,17 @@ Built with plain [Three.js](https://threejs.org) (no build step). The character 
 |---|---|---|---|
 | 1 | CTPS | Till, stock and shifts for PlayStation clubs (TypeScript, React, Fastify, SQLite) | [ctps-showcase](https://github.com/khurik662/ctps-showcase) |
 | 2 | eTaklif | Phone-first builder for Uzbek celebration invitations (TypeScript, React). Opening soon | not public yet |
-| 3 | Cars | Angular car-rental web app | [cars](https://github.com/khurik662/cars) · [live demo](https://khurik662.github.io/cars/) |
-| 4 | EmoDet | Facial expression detection with Python, Flask, OpenCV and DeepFace | [emodet](https://github.com/khurik662/emodet) |
-| 5 | ClipMaker | Music clips from songs and backgrounds with Python, FFmpeg and OpenCV | private |
-| 6 | VideoShuffle | Desktop program that cuts videos into pieces and shuffles them (Python, PySide6, FFmpeg) | private |
-| 7 | ClipInsert | Inserts one clip into many films without re-encoding them (Python, FFmpeg) | private |
+| 3 | Navbatsiz | Order food without the queue (Django, Next.js, Expo). Team project | private · [site](https://navbatsiz.app) |
+| 4 | Dasturxon | 3D banquet table builder (TypeScript, Next.js, Three.js, PostgreSQL) | private |
+| 5 | Boutique | Till, stock and shifts for clothing stores (TypeScript, Next.js, PostgreSQL) | private |
+| 6 | Coworking CRM | Seats, passes and a till for coworking spaces (TypeScript, Fastify, SQLite, React). In development | private |
+| 7 | ClipMaker | Music clips from songs and backgrounds with Python, FFmpeg and OpenCV | private |
+| 8 | VideoShuffle | Desktop program that cuts videos into pieces and shuffles them (Python, PySide6, FFmpeg) | private |
+| 9 | ClipInsert | Inserts one clip into many films without re-encoding them (Python, FFmpeg) | private |
+| 10 | EmoDet | Facial expression detection with Python, Flask, OpenCV and DeepFace | [emodet](https://github.com/khurik662/emodet) |
+| 11 | Cars | Angular car-rental web app | [cars](https://github.com/khurik662/cars) · [live demo](https://khurik662.github.io/cars/) |
+| 12 | Pinch of Mystery | Recipe site in three languages (JavaScript, Firebase) | private |
+| 13 | Telegram bots | Four bots for learning: English Exercises, Grammar, Navigate, SIUT (Python) | private |
 
 ## Run locally
 
@@ -26,7 +32,7 @@ Then open <http://localhost:8000>.
 
 ## Edit content
 
-Everything is in [`js/content.js`](js/content.js): your name, contacts, résumé link, the projects (EN and RU texts), and the tech crystals in the final hall. To add an exhibit, add it to `PROJECTS`, give it a z position in `EX_Z` in `js/main.js` (exhibits sit 16 units apart), and move `FINAL_Z` and `END_Z` back by the same amount. Alternate `side` between `1` and `-1` so the exhibits switch walls. Set `repo: null` for a project whose code is not public. Wall images are shown at 16:9.
+Everything is in [`js/content.js`](js/content.js): your name, contacts, résumé link, the projects (EN and RU texts), and the tech crystals in the final hall. To add an exhibit, add it to `PROJECTS`: the hall grows by itself. Alternate `side` between `1` and `-1` so the exhibits switch walls. Set `repo: null` for a project whose code is not public. Wall images are shown at 16:9.
 
 ## Controls
 

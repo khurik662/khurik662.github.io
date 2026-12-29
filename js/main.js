@@ -96,9 +96,9 @@ function start() {
   // ── Gallery layout ──────────────────────────────────────
   const HALF_W = 5;
   const HEIGHT = 6;
-  const EX_Z = [-14, -30, -46, -62, -78, -94, -110];
-  const FINAL_Z = -125;
-  const END_Z = -133;
+  const EX_Z = PROJECTS.map((_, i) => -14 - i * 16);
+  const FINAL_Z = EX_Z[EX_Z.length - 1] - 15;
+  const END_Z = FINAL_Z - 8;
   const START_Z = 7;
   const LEN = START_Z - END_Z;
   const MID_Z = (START_Z + END_Z) / 2;
@@ -337,10 +337,9 @@ function start() {
     // image
     const texA = p.id === 'cars' ? composeCarsTexture(p.images[0]) : loadTex(p.images[0]);
     const many = p.effect === 'slideshow' && p.images.length > 1;
-    const texB = many ? loadTex(p.images[1]) : texA;
-    const slides = many ? [texA, texB, ...p.images.slice(2).map(loadTex)] : [texA];
+    const slides = [texA]; // the other slides load when the guide comes near
     const uniforms = {
-      uA: { value: texA }, uB: { value: texB }, uMix: { value: 0 }, uTime: { value: 0 },
+      uA: { value: texA }, uB: { value: texA }, uMix: { value: 0 }, uTime: { value: 0 },
       uHover: { value: 0 }, uReveal: { value: 0 }, uScan: { value: p.effect === 'scan' ? 1 : 0 },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) }, uAccent: { value: new THREE.Color(p.accent) },
     };
@@ -367,13 +366,9 @@ function start() {
     marker.position.set(side * (HALF_W - 1.15), 0.01, z);
     scene.add(marker);
 
-    // dedicated spotlight + visible beam
+    // lamp + visible beam (the light itself comes from the shared pool below)
     const from = V(side * 1.2, HEIGHT - 0.1, z + 0.4);
     const to = V(side * (HALF_W - 0.1), 2.3, z);
-    const spot = new THREE.SpotLight('#ffe3b8', 0, 13, 0.5, 0.55, 1.4);
-    spot.position.copy(from);
-    spot.target.position.copy(to);
-    scene.add(spot, spot.target);
     const cone = makeCone(from, to, 2.4, '#ffd9a0', 0.0);
     scene.add(cone);
     const fixture = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.28, 18), frameMat);
@@ -387,11 +382,41 @@ function start() {
     scene.add(lens);
 
     return {
-      i, p, side, z, group, tilt, image, uniforms, slides, plaque, marker, spot, cone,
+      i, p, side, z, group, tilt, image, uniforms, slides, plaque, marker, from, to, cone, rest: many ? p.images.slice(1) : null,
       hover: 0, reveal: 0, light: 0, slide: 0, slideT: 0, mouse: new THREE.Vector2(0.5, 0.5),
       center: V(side * (HALF_W - 0.1), 2.45, z),
     };
   });
+
+  // A few real lights serve all exhibits: each one shines on one of the nearest frames.
+  const lampPool = Array.from({ length: Math.min(4, exhibits.length) }, () => {
+    const spot = new THREE.SpotLight('#ffe3b8', 0, 13, 0.5, 0.55, 1.4);
+    scene.add(spot, spot.target);
+    return { spot, ex: null };
+  });
+  const assignLamps = (z) => {
+    const near = [...exhibits].sort((a, b) => Math.abs(a.z - z) - Math.abs(b.z - z)).slice(0, lampPool.length);
+    const free = lampPool.filter((l) => !near.includes(l.ex));
+    near.forEach((ex) => {
+      if (lampPool.some((l) => l.ex === ex)) return;
+      const lamp = free.pop();
+      lamp.ex = ex;
+      lamp.spot.position.copy(ex.from);
+      lamp.spot.target.position.copy(ex.to);
+    });
+    lampPool.forEach((l) => { l.spot.intensity = l.ex.light * 62; });
+  };
+  const slideLoader = new THREE.TextureLoader();
+  const loadRest = (ex) => {
+    const urls = ex.rest;
+    ex.rest = null;
+    urls.forEach((url) => slideLoader.load(url, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      ex.slides.push(t);
+      if (ex.slides.length === 2) ex.uniforms.uB.value = t;
+    }));
+  };
 
   // ── Final hall: floating tech crystals ──────────────────
   const crystals = [];
@@ -749,6 +774,7 @@ function start() {
     // exhibits
     exhibits.forEach((ex, i) => {
       const near = Math.abs(st.pos.z - ex.z) < 10.5 || st.view === i;
+      if (near && ex.rest && introStart >= 0) loadRest(ex);
       if (near && introStart >= 0) ex.reveal = Math.min(1, ex.reveal + dt * 0.55);
       ex.uniforms.uReveal.value = easeInOut(ex.reveal);
       ex.uniforms.uTime.value = time;
@@ -767,7 +793,6 @@ function start() {
       const active = st.view === i ? st.viewAmt : 0;
       const lightTarget = 0.35 + 0.65 * Math.max(active, smooth(14, 4, Math.abs(st.pos.z - ex.z)));
       ex.light = damp(ex.light, lightTarget * ex.reveal, 3, dt);
-      ex.spot.intensity = ex.light * 62;
       ex.cone.material.uniforms.uI.value = ex.light * 0.16 * (HIGH ? 1 : 0.7);
       ex.marker.material.opacity = active * 0.9;
       // slideshow
@@ -786,6 +811,8 @@ function start() {
         }
       }
     });
+
+    assignLamps(st.pos.z);
 
     // crystals
     crystals.forEach((c) => {
